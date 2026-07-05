@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>拼豆图纸高亮查看器 — Canvas Demo</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html, body { width: 100%; height: 100%; overflow: hidden; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: #2b2b30;
+      color: #e8e8ea;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      flex: 0 0 auto;
+      padding: 10px 16px;
+      background: #1f1f23;
+      border-bottom: 1px solid #3a3a40;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    header h1 { font-size: 15px; font-weight: 600; }
+    header .hint { font-size: 12px; color: #9a9aa2; }
+
+    #stage {
+      flex: 1 1 auto;
+      position: relative;
+      overflow: hidden;
+      background: #202024;
+      touch-action: none;
+    }
+    #patternCanvas {
+      position: absolute;
+      top: 0; left: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: grab;
+    }
+    #patternCanvas.dragging { cursor: grabbing; }
+
+    /* 色号信息弹窗 */
+    #cellInfo {
+      position: absolute;
+      min-width: 150px;
+      padding: 10px 12px;
+      background: rgba(28, 28, 32, 0.96);
+      border: 1px solid #4a4a52;
+      border-radius: 8px;
+      font-size: 13px;
+      line-height: 1.7;
+      pointer-events: none;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.4);
+      display: none;
+      z-index: 20;
+    }
+    #cellInfo .swatch {
+      display: inline-block;
+      width: 14px; height: 14px;
+      border-radius: 3px;
+      vertical-align: middle;
+      margin-right: 6px;
+      border: 1px solid rgba(255,255,255,0.3);
+    }
+    #cellInfo .code { font-weight: 700; }
+    #cellInfo .row { color: #b8b8c0; }
+
+    /* 底部图例面板 */
+    #legend {
+      flex: 0 0 auto;
+      background: #1f1f23;
+      border-top: 1px solid #3a3a40;
+      padding: 10px 12px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      max-height: 140px;
+      overflow-y: auto;
+    }
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      background: #2b2b30;
+      border: 1px solid #3a3a40;
+      border-radius: 20px;
+      cursor: pointer;
+      font-size: 12px;
+      user-select: none;
+      transition: border-color .15s, background .15s;
+    }
+    .legend-item:hover { border-color: #6a6a72; }
+    .legend-item.active {
+      border-color: #ffcc33;
+      background: #3a3320;
+      box-shadow: 0 0 0 1px #ffcc33 inset;
+    }
+    .legend-item .dot {
+      width: 14px; height: 14px;
+      border-radius: 3px;
+      border: 1px solid rgba(255,255,255,0.25);
+    }
+    .legend-item .count { color: #9a9aa2; }
+
+    .toolbar { display: flex; gap: 8px; align-items: center; }
+    .toolbar button {
+      background: #2b2b30;
+      color: #e8e8ea;
+      border: 1px solid #3a3a40;
+      border-radius: 6px;
+      padding: 5px 10px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .toolbar button:hover { border-color: #6a6a72; }
+    #btnUpload { border-color: #4a7bd0; background: #26344d; }
+    #btnUpload:hover { border-color: #6a9bf0; }
+
+    /* 状态提示 / 错误提示 */
+    #status {
+      position: absolute;
+      left: 50%;
+      top: 16px;
+      transform: translateX(-50%);
+      max-width: 80%;
+      padding: 9px 16px;
+      border-radius: 8px;
+      font-size: 13px;
+      line-height: 1.5;
+      text-align: center;
+      display: none;
+      z-index: 30;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.4);
+    }
+    #status.info { display: block; background: #26344d; border: 1px solid #4a7bd0; color: #cfe0ff; }
+    #status.error { display: block; background: #4d2626; border: 1px solid #d05a5a; color: #ffd6d6; }
+    #status.success { display: block; background: #26402b; border: 1px solid #4caf60; color: #d4ffdd; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>拼豆图纸高亮查看器 · Canvas Demo</h1>
+    <div class="toolbar">
+      <span class="hint">滚轮/双指缩放 · 拖拽平移 · 点击格子查看色号</span>
+      <input id="fileInput" type="file" accept="image/png,image/jpeg,.png,.jpg,.jpeg" hidden />
+      <button id="btnUpload">上传图纸</button>
+      <button id="btnReset">重置视图</button>
+      <button id="btnClear">取消高亮</button>
+    </div>
+  </header>
+
+  <div id="stage">
+    <canvas id="patternCanvas"></canvas>
+    <div id="cellInfo"></div>
+    <div id="status"></div>
+  </div>
+
+  <div id="legend"></div>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>

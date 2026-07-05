@@ -1,0 +1,31 @@
+# 依赖
+node_modules/
+
+# 构建产物
+dist/
+build/
+
+# 测试 / 覆盖率
+coverage/
+test-output/
+playwright-report/
+.playwright/
+test-results/
+
+# 临时文件 / 缓存
+tmp/
+temp/
+.cache/
+*.tmp
+
+# 测试截图 / 录屏（Demo 验证过程的临时产物）
+screenshots/
+*.webm
+
+# 系统 / 编辑器
+.DS_Store
+.vscode/
+.idea/
+
+# 日志
+*.log
